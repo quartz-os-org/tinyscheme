@@ -2331,7 +2331,7 @@ static pointer _Error_1(scheme *sc, const char *s, pointer a) {
 #endif
 
 #if USE_ERROR_HOOK
-     x=find_slot_in_env(sc,sc->envir,hdl,1);
+    x=find_slot_in_env(sc,sc->envir,hdl,1);
     if (x != sc->NIL) {
          if(a!=0) {
                sc->code = cons(sc, cons(sc, sc->QUOTE, cons(sc,(a), sc->NIL)), sc->NIL);
@@ -4715,6 +4715,9 @@ int scheme_init_custom_alloc(scheme *sc, func_alloc malloc, func_dealloc free) {
   /* init sink */
   typeflag(sc->sink) = (T_PAIR | MARK);
   car(sc->sink) = sc->NIL;
+  /* init EOF_OBJ */
+  typeflag(sc->EOF_OBJ) = (T_PAIR | MARK);
+  car(sc->EOF_OBJ) = sc->NIL;
   /* init c_nest */
   sc->c_nest = sc->NIL;
 
