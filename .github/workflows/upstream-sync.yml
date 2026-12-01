@@ -1,0 +1,37 @@
+name: Sync TinyScheme upstream
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '49 4 * * *'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: upstream-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - name: Import SourceForge Subversion trunk
+        env:
+          SYNC_TOKEN: ${{ github.token }}
+          UPSTREAM_URL: https://svn.code.sf.net/p/tinyscheme/code/
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! git svn --version >/dev/null 2>&1; then
+            sudo apt-get -qq update
+            sudo apt-get -qq install -y git-svn
+          fi
+
+          # Preserve upstream revision metadata and keep the quartz branch separate.
+          git svn clone --quiet --trunk=trunk --prefix=svn/ --no-minimize-url "$UPSTREAM_URL" import
+          cd import
+          git log -1 --format='%h%n%b'
+          git -c credential.helper= -c 'credential.helper=!f() { printf "password=%s\n" "$SYNC_TOKEN"; }; f' \
+            push "https://x-access-token@github.com/$GITHUB_REPOSITORY.git" \
+            refs/remotes/svn/trunk:refs/heads/upstream
