@@ -13,7 +13,8 @@ concurrency:
 
 jobs:
   sync:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    container: debian:13-slim
     timeout-minutes: 18
     steps:
       - name: Import SourceForge Subversion trunk
@@ -23,10 +24,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          if ! git svn --version >/dev/null 2>&1; then
-            sudo apt-get -qq update
-            sudo apt-get -qq install -y git-svn
-          fi
+          apt-get -qq update
+          apt-get -qq install -y --no-install-recommends ca-certificates git git-svn
 
           # Preserve upstream revision metadata and keep the quartz branch separate.
           git svn clone --quiet --trunk=trunk --prefix=svn/ --no-minimize-url "$UPSTREAM_URL" import
